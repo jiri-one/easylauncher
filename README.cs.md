@@ -52,7 +52,7 @@ kontaktům ani kalendáři. Zkratky otevírají další aplikace přes Android.
 
 ### Sestavení a instalace
 
-Pro sestavení a testy použij Flutter 3.50.1 (Dart 3.14.0). Příkazy spouštěj
+Pro sestavení a testy použij Flutter 3.50.3 (Dart 3.14.3). Příkazy spouštěj
 z kořenové složky projektu.
 
 EasyLauncher vyžaduje Android 7.0 (API 24) nebo novější. K sestavení APK pro
@@ -144,22 +144,20 @@ flutter build linux --release
 ```
 
 Složku `bundle` ponech pohromadě a spusť z ní soubor `easylauncher`.
-Pro labwc nainstaluj Xwayland a přidej následující řádek do souboru
+Pro labwc přidej následující řádek do souboru
 `~/.config/labwc/autostart` (nebo `$XDG_CONFIG_HOME/labwc/autostart`, pokud
 používáš vlastní konfigurační složku). Použij absolutní cestu ke svému
 sestavení a složku pro architekturu, kterou vypíše Flutter.
 
 ```sh
-GDK_BACKEND=x11 "/path/to/easylauncher/build/linux/x64/release/bundle/easylauncher" &
+"/path/to/easylauncher/build/linux/x64/release/bundle/easylauncher" &
 ```
 
-Při nativním běhu na Waylandu pod labwc může vykreslovací vlákno Flutteru
-3.50.1 uvíznout ve smyčce. Při měření provádělo asi 4 000 synchronizací
-se zobrazovacím serverem za sekundu a spotřeba byla o 2,8 W vyšší než přes
-Xwayland, kde bylo vykreslovací vlákno v klidu. Aplikace spuštěné z televizní
-plochy zdědí `GDK_BACKEND=x11`. Proměnnou ponech, dokud oprava nebude
-součástí stabilního vydání Flutteru. Jde o
-[chybu Flutteru #196529](https://github.com/flutter/flutter/issues/196529).
+Pro nativní běh na Waylandu sestav aplikaci pomocí Flutteru 3.50.2 nebo
+novějšího. Sestavení z Flutteru 3.50.0 nebo 3.50.1 spouštěj přes Xwayland
+s `GDK_BACKEND=x11`, protože vykreslovací vlákno pod labwc uvízne ve smyčce
+([chyba Flutteru #196529](https://github.com/flutter/flutter/issues/196529)).
+Aplikace spuštěné z televizní plochy zdědí `GDK_BACKEND=x11`.
 
 Když spustíš labwc bez myši, u levého horního rohu se přesto zobrazí
 ukazatel a aplikace ho nemůžou skrýt. V labwc 0.8.4 a novějším ho můžeš

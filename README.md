@@ -51,7 +51,7 @@ apps through Android.
 
 ### Build and install
 
-Build and test from the project root with Flutter 3.50.1 (Dart 3.14.0).
+Build and test from the project root with Flutter 3.50.3 (Dart 3.14.3).
 EasyLauncher requires Android 7.0 (API 24) or newer. To build the ARM64 APK,
 install the Android SDK, a JDK compatible with the Gradle wrapper, and Python 3.
 For installation with `adb`, connect your phone with USB debugging enabled.
@@ -137,21 +137,20 @@ flutter build linux --release
 ```
 
 Keep the whole `bundle` directory together and start its `easylauncher`
-executable. For labwc, install Xwayland and put this line in
+executable. For labwc, put this line in
 `~/.config/labwc/autostart` (or `$XDG_CONFIG_HOME/labwc/autostart` if you use a
 custom config directory). Use the absolute path to your build and the
 architecture directory that Flutter reports.
 
 ```sh
-GDK_BACKEND=x11 "/path/to/easylauncher/build/linux/x64/release/bundle/easylauncher" &
+"/path/to/easylauncher/build/linux/x64/release/bundle/easylauncher" &
 ```
 
-On native Wayland under labwc, Flutter 3.50.1's raster thread can spin.
-A measurement showed about 4,000 round trips to the display server per
-second and 2.8 W more power use than with Xwayland, where the raster thread
-idled. Apps started from the TV home inherit `GDK_BACKEND=x11`. Keep the
-override until a stable Flutter release includes the fix for
-[Flutter issue #196529](https://github.com/flutter/flutter/issues/196529).
+To run natively on Wayland, build with Flutter 3.50.2 or newer. Start builds
+made with Flutter 3.50.0 or 3.50.1 through Xwayland with `GDK_BACKEND=x11`
+because the raster thread spins under labwc
+([Flutter issue #196529](https://github.com/flutter/flutter/issues/196529)).
+Apps started from the TV home inherit `GDK_BACKEND=x11`.
 
 When you start labwc without a mouse, it still shows the pointer near the
 top-left corner, and apps cannot hide it. With labwc 0.8.4 or newer, you can
