@@ -252,6 +252,115 @@ void main() {
     expect(controller.settings.favorites.map((app) => app.id), [two.id]);
   });
 
+  group('a target with its own action', () {
+    final library = app('Library', package: 'test.reader', activity: '.Main');
+    const settings = LaunchTarget(
+      packageName: 'test.reader',
+      activityName: 'test.reader.Settings',
+      label: 'Reader settings',
+      action: 'test.action.SETTINGS',
+      stopBooxAfterReturn: true,
+    );
+
+    LauncherController start(Iterable<LaunchTarget> profile) {
+      final controller = LauncherController(
+        platform: platform,
+        initialProfile: LauncherSettings(favorites: profile).encode(),
+      );
+      addTearDown(controller.dispose);
+      return controller;
+    }
+
+    setUp(() => platform.apps = [library]);
+
+    test('opens as saved instead of the only activity of its app', () async {
+      await start([settings]).initialize();
+      final restarted = start([]);
+      await restarted.initialize();
+      final favorite = restarted.settings.favorites.single;
+      expect(favorite.toJson(), settings.toJson());
+      expect(restarted.resolve(favorite), isNotNull);
+      await restarted.launch(favorite);
+      expect(platform.launched.single.toJson(), settings.toJson());
+      expect(restarted.isFavorite(library), isFalse);
+    });
+
+    test(
+      'comes from the profile after it was removed or never saved',
+      () async {
+        platform.saved = LauncherSettings(favorites: [library]).encode();
+        final controller = start([settings]);
+        await controller.initialize();
+        expect(controller.settings.favorites.single.id, library.id);
+        expect(controller.visibleApps().single.id, settings.id);
+        await controller.addFavorite(controller.visibleApps().single);
+        expect(controller.visibleApps(), isEmpty);
+        await controller.removeFavorite(controller.settings.favorites.last);
+        expect(
+          controller.visibleApps(query: 'settings').single.id,
+          settings.id,
+        );
+      },
+    );
+
+    test('takes a changed option from an updated profile', () async {
+      final older = {...settings.toJson()}..remove('stopBooxAfterReturn');
+      await start([LaunchTarget.fromJson(older)]).initialize();
+      final controller = start([settings]);
+      await controller.initialize();
+      final favorite = controller.settings.favorites.single;
+      expect(favorite.stopBooxAfterReturn, isFalse);
+      await controller.launch(favorite);
+      expect(platform.launched.single.stopBooxAfterReturn, isTrue);
+    });
+
+    test('has its own name', () async {
+      final controller = start([settings]);
+      await controller.initialize();
+      await controller.rename(controller.settings.favorites.single, 'Setup');
+      expect(controller.label(library), 'Library');
+      await controller.removeFavorite(controller.settings.favorites.single);
+      final withoutProfile = start([]);
+      await withoutProfile.initialize();
+      expect(withoutProfile.label(library), 'Library');
+    });
+
+    test('does not stop aliases of its app from migrating', () async {
+      final alias = app('Books', package: 'test.reader', activity: '.Old');
+      final controller = start([alias, settings]);
+      await controller.initialize();
+      expect(controller.settings.favorites.map((app) => app.id), [
+        library.id,
+        settings.id,
+      ]);
+      expect(controller.label(library), 'Books');
+    });
+
+    test(
+      'does not stop a renamed alias of its app from keeping its name',
+      () async {
+        platform.saved = LauncherSettings(labels: {'test.reader/.Old': 'Books'})
+            .encode();
+        final controller = start([settings]);
+        await controller.initialize();
+        expect(controller.label(library), 'Books');
+      },
+    );
+
+    test('must have a valid action and option', () {
+      for (final invalid in [
+        {'action': ' '},
+        {'action': 1},
+        {'stopBooxAfterReturn': 'rm -rf /sdcard'},
+      ]) {
+        expect(
+          () => LaunchTarget.fromJson({...settings.toJson(), ...invalid}),
+          throwsFormatException,
+        );
+      }
+    });
+  });
+
   test('uninstalled favorite is retained for later reinstallation', () async {
     await controller.initialize();
     platform.apps = [calendar];

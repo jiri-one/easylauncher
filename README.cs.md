@@ -97,6 +97,29 @@ Ostatní nastavení jsou volitelná.
   `swipeLeft`. Každá akce má stejné položky jako aplikace a navíc
   `"type": "launchApp"`.
 
+Položka může místo hlavní obrazovky aplikace otevřít jinou exportovanou
+obrazovku. Do `activityName` napiš její aktivitu a do `action` akci, kterou
+očekává. Android takové obrazovky nevypisuje, proto je EasyLauncher přidá do
+seznamu aplikací z profilu. Po aktualizaci je odtud můžeš připnout na plochu.
+
+U nastavení BOOX `"stopBooxAfterReturn": true` po návratu na plochu ukončí
+aplikaci BOOX i její synchronizaci. Jinak je firmware drží v paměti. Aplikace
+BOOX navíc zapíná svůj obrázek při uspání, a když byl předtím vypnutý,
+EasyLauncher ho zase vypne. Potřebuje k tomu
+[Shizuku](https://shizuku.rikka.app/) a o přístup požádá po prvním použití.
+Když Shizuku neběží, úklid počká. Bez této volby v profilu EasyLauncher
+Shizuku nepoužívá.
+
+```json
+{
+  "packageName": "com.onyx",
+  "activityName": "com.onyx.common.setting.ui.SettingsActivity",
+  "action": "com.onyx.action.SETTING",
+  "stopBooxAfterReturn": true,
+  "label": "Nastavení BOOX"
+}
+```
+
 ## Televizní plocha pro Linux
 
 ![Televizní plocha pro Linux se zvýrazněnou dlaždicí Hudba](docs/screenshots/linux-tv-home.png)

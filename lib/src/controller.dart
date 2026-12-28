@@ -28,6 +28,7 @@ class LauncherController extends ChangeNotifier {
   List<_IndexedApp> _appIndex = [];
   List<LaunchTarget> _allApps = [];
   List<LaunchTarget> _otherApps = [];
+  late final _profileTargets = _readProfileTargets();
   final _appIcons = <String, Future<Uint8List?>>{};
   final _appIconBytes = <String, Uint8List?>{};
 
@@ -70,6 +71,19 @@ class LauncherController extends ChangeNotifier {
     _notify();
   }
 
+  // Android does not list activities that need an action, so without the profile
+  // a target removed from favorites could not be added again.
+  List<LaunchTarget> _readProfileTargets() {
+    try {
+      return [
+        for (final target in LauncherSettings.decode(initialProfile).favorites)
+          if (target.action != null) target,
+      ];
+    } on FormatException {
+      return const [];
+    }
+  }
+
   Future<void> refresh() async {
     final version = ++_refreshVersion;
     final List<LaunchTarget> fetched;
@@ -88,7 +102,7 @@ class LauncherController extends ChangeNotifier {
       currentStatus = await platform.getStatus();
     } catch (_) {}
     if (_disposed || version != _refreshVersion) return;
-    apps = List.unmodifiable(fetched);
+    apps = List.unmodifiable([...fetched, ..._profileTargets]);
     status = currentStatus ?? status;
     _appListError = null;
     if (settingsAvailable && _reconcileAliases()) await _persist();
@@ -100,11 +114,12 @@ class LauncherController extends ChangeNotifier {
     final ids = apps.map((app) => app.id).toSet();
     final byPackage = <String, List<LaunchTarget>>{};
     for (final app in apps) {
+      if (app.action != null) continue;
       byPackage.putIfAbsent(app.packageName, () => []).add(app);
     }
     final labels = {...settings.labels};
     for (final entry in settings.labels.entries) {
-      if (ids.contains(entry.key)) continue;
+      if (ids.contains(entry.key) || entry.key.contains('#')) continue;
       final candidates = byPackage[entry.key.split('/').first];
       if (candidates == null || candidates.length != 1) continue;
       final id = candidates.single.id;
@@ -143,8 +158,9 @@ class LauncherController extends ChangeNotifier {
     for (final app in apps) {
       if (app.id == target.id) return app;
     }
+    if (target.action != null) return target;
     final candidates = apps.where(
-      (app) => app.packageName == target.packageName,
+      (app) => app.packageName == target.packageName && app.action == null,
     );
     return candidates.length == 1 ? candidates.first : null;
   }

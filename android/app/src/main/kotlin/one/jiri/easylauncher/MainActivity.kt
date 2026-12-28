@@ -33,6 +33,7 @@ import java.util.concurrent.Executors
 class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
     private val worker = Executors.newSingleThreadExecutor()
     private val settings by lazy { getSharedPreferences("launcher", Context.MODE_PRIVATE) }
+    private val booxCleanup by lazy { BooxCleanup(this, settings) }
     private var methodChannel: MethodChannel? = null
     private var eventChannel: EventChannel? = null
     private var eventSink: EventChannel.EventSink? = null
@@ -80,6 +81,7 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
 
     override fun onDestroy() {
         stopListening()
+        booxCleanup.close()
         worker.shutdown()
         super.onDestroy()
     }
@@ -101,6 +103,12 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
     override fun onResume() {
         super.onResume()
         emit("resume")
+        booxCleanup.setHome(true)
+    }
+
+    override fun onPause() {
+        booxCleanup.setHome(false)
+        super.onPause()
     }
 
     // Flutter asks Android to finish when Back reaches its root route.
@@ -177,10 +185,16 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
                                 throw IOException("Nastavení se nepodařilo uložit.")
                             }
                         }
-                        "launchApp" -> launchApp(
-                            requiredString(call, "packageName"),
-                            optionalString(call, "activityName"),
-                        )
+                        "launchApp" -> {
+                            val launch = {
+                                launchApp(
+                                    requiredString(call, "packageName"),
+                                    optionalString(call, "activityName"),
+                                    optionalString(call, "action"),
+                                )
+                            }
+                            if (call.argument<Boolean>("stopBooxAfterReturn") == true) booxCleanup.after(launch) else launch()
+                        }
                         "openAlarms" -> openAlarms()
                         "openCalendar" -> openIntent(
                             Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR),
@@ -261,18 +275,19 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
         return png.toByteArray()
     }
 
-    private fun launchApp(targetPackage: String, activityName: String?) {
+    private fun launchApp(targetPackage: String, activityName: String?, action: String? = null) {
         if (activityName != null) {
             val fullName = when {
                 activityName.startsWith(".") -> targetPackage + activityName
                 "." !in activityName -> "$targetPackage.$activityName"
                 else -> activityName
             }
-            if (tryLaunchApp(Intent.makeMainActivity(ComponentName(targetPackage, fullName)), targetPackage)) {
-                return
-            }
+            val component = ComponentName(targetPackage, fullName)
+            val intent = if (action == null) Intent.makeMainActivity(component) else Intent(action).setComponent(component)
+            if (tryLaunchApp(intent, targetPackage)) return
         }
-        val fallback = packageManager.getLaunchIntentForPackage(targetPackage)
+        // The app's main screen is not what an action asks for.
+        val fallback = if (action == null) packageManager.getLaunchIntentForPackage(targetPackage) else null
         if (fallback != null && tryLaunchApp(fallback, targetPackage)) return
         throw ActivityNotFoundException("Aplikace není dostupná nebo ji nelze otevřít.")
     }

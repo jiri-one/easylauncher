@@ -97,6 +97,33 @@ void main() {
     expect(() => LaunchTarget.fromJson(row), throwsFormatException);
   });
 
+  test('only a target with its own action sends it to Android', () async {
+    const channel = MethodChannel('one.jiri.easylauncher/platform');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final sent = <Object?>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      sent.add(call.arguments);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    const plain = {
+      'packageName': 'test.plain',
+      'activityName': 'test.plain.Main',
+      'label': 'Plain',
+    };
+    const special = {
+      ...plain,
+      'action': 'test.action.OPEN',
+      'stopBooxAfterReturn': true,
+    };
+
+    final platform = AndroidLauncherPlatform();
+    await platform.launchApp(LaunchTarget.fromJson(plain));
+    await platform.launchApp(LaunchTarget.fromJson(special));
+    expect(sent, [plain, special]);
+  });
+
   test('HOME reaches both navigation and controller event consumers', () async {
     const channel = MethodChannel('one.jiri.easylauncher/events');
     final messenger =

@@ -91,6 +91,29 @@ The other settings are optional.
 - `actions` accepts `clockTap`, `dateTap`, `swipeRight`, and `swipeLeft`.
   Each action uses the same app fields, plus `"type": "launchApp"`.
 
+An app entry can open a specific exported screen instead of the main one.
+Give it the `activityName` of that screen and the intent `action` it expects.
+Android does not list such screens, so EasyLauncher adds them to the app list
+from the profile. After an update you can pin them from there.
+
+For the BOOX settings, `"stopBooxAfterReturn": true` stops the BOOX app and
+its sync app once you are back on the home screen. Otherwise the firmware
+keeps them in memory. The BOOX app also turns its sleep picture on, so if the
+picture was off before, EasyLauncher turns it off again. This needs
+[Shizuku](https://shizuku.rikka.app/), and EasyLauncher asks for access after
+the first use. While Shizuku is not running, the cleanup waits. Without this
+option in the profile, EasyLauncher does not use Shizuku.
+
+```json
+{
+  "packageName": "com.onyx",
+  "activityName": "com.onyx.common.setting.ui.SettingsActivity",
+  "action": "com.onyx.action.SETTING",
+  "stopBooxAfterReturn": true,
+  "label": "BOOX settings"
+}
+```
+
 ## Linux TV home
 
 ![Linux TV home with the Music tile highlighted](docs/screenshots/linux-tv-home.png)

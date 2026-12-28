@@ -53,6 +53,17 @@ void main() {
       ),
       throwsA(isA<PlatformException>()),
     );
+    await expectLater(
+      platform.launchApp(
+        const LaunchTarget(
+          packageName: 'com.android.settings',
+          activityName: 'test.easylauncher.Missing',
+          label: 'Missing action',
+          action: 'test.easylauncher.MISSING',
+        ),
+      ),
+      throwsA(isA<PlatformException>()),
+    );
     final status = await platform.getStatus();
     debugPrint(
       'Native apps: ${installed.length}; default: ${status.isDefault}; notifications: ${status.notificationsEnabled}',

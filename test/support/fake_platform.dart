@@ -24,6 +24,7 @@ class FakePlatform implements LauncherPlatform {
   bool notifications = true;
   Uint8List? icon;
   final calls = <String>[];
+  final launched = <LaunchTarget>[];
   final iconRequests = <String>[];
   final saves = <String>[];
   final eventController = StreamController<String>.broadcast(sync: true);
@@ -57,7 +58,10 @@ class FakePlatform implements LauncherPlatform {
   }
 
   @override
-  Future<void> launchApp(LaunchTarget app) async => calls.add(app.packageName);
+  Future<void> launchApp(LaunchTarget app) async {
+    calls.add(app.packageName);
+    launched.add(app);
+  }
 
   @override
   Future<void> openAction(LaunchAction action) async =>

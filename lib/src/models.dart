@@ -5,6 +5,8 @@ class LaunchTarget {
     required this.packageName,
     required this.activityName,
     required this.label,
+    this.action,
+    this.stopBooxAfterReturn = false,
     this.command,
     this.icon,
   });
@@ -27,6 +29,8 @@ class LaunchTarget {
     }
     final package = json['packageName'];
     final activity = json['activityName'];
+    final action = json['action'];
+    final stopBoox = json['stopBooxAfterReturn'] ?? false;
     if (package is! String ||
         !RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$')
             .hasMatch(package) ||
@@ -34,29 +38,41 @@ class LaunchTarget {
         // Android accepts Unicode component names, and "/" would break the id.
         !RegExp(r'^[^\s/\p{C}]+$', unicode: true).hasMatch(activity) ||
         label is! String ||
-        label.trim().isEmpty) {
+        label.trim().isEmpty ||
+        action is! String? ||
+        action?.trim().isEmpty == true ||
+        stopBoox is! bool) {
       throw const FormatException('Neplatný záznam aplikace.');
     }
     return LaunchTarget(
       packageName: package,
       activityName: activity.startsWith('.') ? '$package$activity' : activity,
       label: label.trim(),
+      action: action,
+      stopBooxAfterReturn: stopBoox,
     );
   }
 
   final String packageName;
   final String activityName;
   final String label;
+  final String? action;
+  final bool stopBooxAfterReturn;
   final String? command;
   final String? icon;
 
-  String get id =>
-      command == null ? '$packageName/$activityName' : '$label/$command';
+  String get id {
+    if (command != null) return '$label/$command';
+    final activity = '$packageName/$activityName';
+    return action == null ? activity : '$activity#$action';
+  }
 
   LaunchTarget renamed(String name) => LaunchTarget(
     packageName: packageName,
     activityName: activityName,
     label: name,
+    action: action,
+    stopBooxAfterReturn: stopBooxAfterReturn,
     command: command,
     icon: icon,
   );
@@ -65,6 +81,8 @@ class LaunchTarget {
     'packageName': packageName,
     'activityName': activityName,
     'label': label,
+    'action': ?action,
+    if (stopBooxAfterReturn) 'stopBooxAfterReturn': true,
   };
 }
 
