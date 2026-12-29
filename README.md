@@ -110,7 +110,8 @@ keeps them in memory. The BOOX app also turns its sleep picture on, so if the
 picture was off before, EasyLauncher turns it off again. This needs
 [Shizuku](https://shizuku.rikka.app/), and EasyLauncher asks for access after
 the first use. While Shizuku is not running, the cleanup waits. Without this
-option in the profile, EasyLauncher does not use Shizuku.
+option in the profile, EasyLauncher never asks for access, although it appears
+in Shizuku's list of apps.
 
 The option applies to the whole app. With the entry below, the cleanup also
 follows a visit to the BOOX library from the app list.

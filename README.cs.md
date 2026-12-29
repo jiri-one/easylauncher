@@ -115,7 +115,7 @@ BOOX navíc zapíná svůj obrázek při uspání, a když byl předtím vypnut�
 EasyLauncher ho zase vypne. Potřebuje k tomu
 [Shizuku](https://shizuku.rikka.app/) a o přístup požádá po prvním použití.
 Když Shizuku neběží, úklid počká. Bez této volby v profilu EasyLauncher
-Shizuku nepoužívá.
+o přístup nikdy nepožádá, i když ho Shizuku ukazuje v seznamu aplikací.
 
 Volba platí pro celou aplikaci. S touto položkou proto úklid proběhne i po
 návratu z knihovny BOOX otevřené ze seznamu aplikací.
