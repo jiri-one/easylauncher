@@ -49,6 +49,14 @@ cannot read its contents or other windows. The release APK requests no
 internet, camera, contacts, or calendar permissions. The shortcuts open other
 apps through Android.
 
+### Download
+
+The signed APK for phones with a 64-bit ARM processor is in the
+[latest release](https://github.com/jiri-one/easylauncher/releases/latest).
+It cannot update an APK you built yourself, or the other way round, because
+their signatures differ. Uninstall the old one first. That also deletes its
+settings.
+
 ### Build and install
 
 Build and test from the project root with Flutter 3.50.3 (Dart 3.14.3).

@@ -50,6 +50,13 @@ Androidu. Služba pouze otevírá panel oznámení a nemůže číst jeho obsah 
 obsah jiných oken. Vydané APK nežádá o oprávnění k internetu, fotoaparátu,
 kontaktům ani kalendáři. Zkratky otevírají další aplikace přes Android.
 
+### Stažení
+
+Podepsané APK pro telefony s 64bitovým procesorem ARM najdeš
+v [posledním vydání](https://github.com/jiri-one/easylauncher/releases/latest).
+Od APK, které si sestavíš, se liší podpisem, proto jedno nejde aktualizovat
+druhým. Nejdřív odinstaluj to starší, tím se ale smaže i jeho nastavení.
+
 ### Sestavení a instalace
 
 Pro sestavení a testy použij Flutter 3.50.3 (Dart 3.14.3). Příkazy spouštěj
