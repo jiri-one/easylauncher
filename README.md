@@ -104,6 +104,9 @@ picture was off before, EasyLauncher turns it off again. This needs
 the first use. While Shizuku is not running, the cleanup waits. Without this
 option in the profile, EasyLauncher does not use Shizuku.
 
+The option applies to the whole app. With the entry below, the cleanup also
+follows a visit to the BOOX library from the app list.
+
 ```json
 {
   "packageName": "com.onyx",

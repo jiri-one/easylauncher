@@ -9,7 +9,7 @@ import rikka.shizuku.Shizuku
 import kotlin.concurrent.thread
 
 /**
- * The firmware keeps the BOOX app in memory after its settings close, and the running app keeps turning
+ * The firmware keeps the BOOX app in memory after you leave it, and the running app keeps turning
  * the BOOX sleep picture on. Only the shell can stop it. Shizuku may start much later than the launcher,
  * so an unfinished cleanup stays in the store.
  */

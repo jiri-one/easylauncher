@@ -67,15 +67,16 @@ class LaunchTarget {
     return action == null ? activity : '$activity#$action';
   }
 
-  LaunchTarget renamed(String name) => LaunchTarget(
-    packageName: packageName,
-    activityName: activityName,
-    label: name,
-    action: action,
-    stopBooxAfterReturn: stopBooxAfterReturn,
-    command: command,
-    icon: icon,
-  );
+  LaunchTarget copyWith({String? label, bool? stopBooxAfterReturn}) =>
+      LaunchTarget(
+        packageName: packageName,
+        activityName: activityName,
+        label: label ?? this.label,
+        action: action,
+        stopBooxAfterReturn: stopBooxAfterReturn ?? this.stopBooxAfterReturn,
+        command: command,
+        icon: icon,
+      );
 
   Map<String, dynamic> toJson() => {
     'packageName': packageName,

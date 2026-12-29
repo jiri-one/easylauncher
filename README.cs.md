@@ -110,6 +110,9 @@ EasyLauncher ho zase vypne. Potřebuje k tomu
 Když Shizuku neběží, úklid počká. Bez této volby v profilu EasyLauncher
 Shizuku nepoužívá.
 
+Volba platí pro celou aplikaci. S touto položkou proto úklid proběhne i po
+návratu z knihovny BOOX otevřené ze seznamu aplikací.
+
 ```json
 {
   "packageName": "com.onyx",

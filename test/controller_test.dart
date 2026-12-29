@@ -314,6 +314,33 @@ void main() {
       expect(platform.launched.single.stopBooxAfterReturn, isTrue);
     });
 
+    test('shares the option with the rest of its app', () async {
+      platform.apps = [library, calendar];
+      final controller = start([settings]);
+      await controller.initialize();
+      await controller.setAction(LaunchAction.right, library);
+      await controller.launch(library);
+      await controller.launch(calendar);
+      await controller.perform(LaunchAction.right);
+      expect(platform.launched.map((app) => app.id), [
+        library.id,
+        calendar.id,
+        library.id,
+      ]);
+      expect(platform.launched.map((app) => app.stopBooxAfterReturn), [
+        true,
+        false,
+        true,
+      ]);
+    });
+
+    test('has the option even when Android lists it', () async {
+      final controller = start([library.copyWith(stopBooxAfterReturn: true)]);
+      await controller.initialize();
+      await controller.launch(controller.settings.favorites.single);
+      expect(platform.launched.single.stopBooxAfterReturn, isTrue);
+    });
+
     test('has its own name', () async {
       final controller = start([settings]);
       await controller.initialize();

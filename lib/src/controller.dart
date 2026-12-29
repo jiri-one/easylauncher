@@ -28,7 +28,17 @@ class LauncherController extends ChangeNotifier {
   List<_IndexedApp> _appIndex = [];
   List<LaunchTarget> _allApps = [];
   List<LaunchTarget> _otherApps = [];
-  late final _profileTargets = _readProfileTargets();
+  late final _profile = _readProfile();
+  // Android does not list activities that need an action, so without the profile
+  // a target removed from favorites could not be added again.
+  late final _profileTargets = [
+    for (final target in _profile.favorites)
+      if (target.action != null) target,
+  ];
+  late final _packagesToStopBooxAfter = {
+    for (final target in [..._profile.favorites, ..._profile.actions.values])
+      if (target.stopBooxAfterReturn) target.packageName,
+  };
   final _appIcons = <String, Future<Uint8List?>>{};
   final _appIconBytes = <String, Uint8List?>{};
 
@@ -71,16 +81,11 @@ class LauncherController extends ChangeNotifier {
     _notify();
   }
 
-  // Android does not list activities that need an action, so without the profile
-  // a target removed from favorites could not be added again.
-  List<LaunchTarget> _readProfileTargets() {
+  LauncherSettings _readProfile() {
     try {
-      return [
-        for (final target in LauncherSettings.decode(initialProfile).favorites)
-          if (target.action != null) target,
-      ];
+      return LauncherSettings.decode(initialProfile);
     } on FormatException {
-      return const [];
+      return LauncherSettings();
     }
   }
 
@@ -131,7 +136,7 @@ class LauncherController extends ChangeNotifier {
       final installed = resolve(target);
       if (installed == null || installed.id == target.id) return target;
       changed = true;
-      return installed.renamed(labels[installed.id] ?? target.label);
+      return installed.copyWith(label: labels[installed.id] ?? target.label);
     }
 
     final seen = <String>{};
@@ -254,7 +259,10 @@ class LauncherController extends ChangeNotifier {
     if (isFavorite(app)) return;
     await update(
       settings.copyWith(
-        favorites: [...settings.favorites, app.renamed(label(app))],
+        favorites: [
+          ...settings.favorites,
+          app.copyWith(label: label(app)),
+        ],
       ),
     );
   }
@@ -278,7 +286,7 @@ class LauncherController extends ChangeNotifier {
         labels: labels,
         favorites: settings.favorites.map(
           (favorite) => (resolve(favorite)?.id ?? favorite.id) == app.id
-              ? favorite.renamed(value)
+              ? favorite.copyWith(label: value)
               : favorite,
         ),
       ),
@@ -304,13 +312,19 @@ class LauncherController extends ChangeNotifier {
     if (app == null) {
       actions.remove(action);
     } else {
-      actions[action] = app.renamed(label(app));
+      actions[action] = app.copyWith(label: label(app));
     }
     return update(settings.copyWith(actions: actions));
   }
 
-  Future<void> launch(LaunchTarget target) =>
-      platform.launchApp(resolve(target) ?? target);
+  Future<void> launch(LaunchTarget target) {
+    final app = resolve(target) ?? target;
+    return platform.launchApp(
+      _packagesToStopBooxAfter.contains(app.packageName)
+          ? app.copyWith(stopBooxAfterReturn: true)
+          : app,
+    );
+  }
 
   Future<Uint8List?> appIcon(LaunchTarget app) => _appIcons.putIfAbsent(
     app.id,
