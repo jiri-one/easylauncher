@@ -262,10 +262,16 @@ void main() {
       stopBooxAfterReturn: true,
     );
 
-    LauncherController start(Iterable<LaunchTarget> profile) {
+    LauncherController start(
+      Iterable<LaunchTarget> profile, {
+      Map<LaunchAction, LaunchTarget> actions = const {},
+    }) {
       final controller = LauncherController(
         platform: platform,
-        initialProfile: LauncherSettings(favorites: profile).encode(),
+        initialProfile: LauncherSettings(
+          favorites: profile,
+          actions: actions,
+        ).encode(),
       );
       addTearDown(controller.dispose);
       return controller;
@@ -281,7 +287,7 @@ void main() {
       expect(favorite.toJson(), settings.toJson());
       expect(restarted.resolve(favorite), isNotNull);
       await restarted.launch(favorite);
-      expect(platform.launched.single.toJson(), settings.toJson());
+      expect(platform.launched.single.id, settings.id);
       expect(restarted.isFavorite(library), isFalse);
     });
 
@@ -303,15 +309,41 @@ void main() {
       },
     );
 
-    test('takes a changed option from an updated profile', () async {
-      final older = {...settings.toJson()}..remove('stopBooxAfterReturn');
-      await start([LaunchTarget.fromJson(older)]).initialize();
-      final controller = start([settings]);
-      await controller.initialize();
-      final favorite = controller.settings.favorites.single;
-      expect(favorite.stopBooxAfterReturn, isFalse);
-      await controller.launch(favorite);
-      expect(platform.launched.single.stopBooxAfterReturn, isTrue);
+    test('comes from a shortcut in the profile too', () async {
+      platform.saved = LauncherSettings().encode();
+      for (final (favorites, label) in [
+        (<LaunchTarget>[], 'Setup'),
+        ([settings], settings.label),
+      ]) {
+        final controller = start(
+          favorites,
+          actions: {LaunchAction.right: settings.copyWith(label: 'Setup')},
+        );
+        await controller.initialize();
+        expect(controller.visibleApps().map((app) => app.id), [
+          library.id,
+          settings.id,
+        ]);
+        expect(controller.visibleApps().last.label, label);
+        await controller.launch(library);
+        expect(platform.launched.last.stopBooxAfterReturn, isTrue);
+      }
+    });
+
+    test('takes the option only from the current profile', () async {
+      final plain = settings.copyWith(stopBooxAfterReturn: false);
+      for (final (saved, profile, stops) in [
+        (plain, [settings], true),
+        (settings, [plain], false),
+        (settings, <LaunchTarget>[], false),
+      ]) {
+        platform.saved = null;
+        await start([saved]).initialize();
+        final controller = start(profile);
+        await controller.initialize();
+        await controller.launch(controller.settings.favorites.single);
+        expect(platform.launched.last.stopBooxAfterReturn, stops);
+      }
     });
 
     test('shares the option with the rest of its app', () async {

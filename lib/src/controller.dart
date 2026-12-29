@@ -28,15 +28,15 @@ class LauncherController extends ChangeNotifier {
   List<_IndexedApp> _appIndex = [];
   List<LaunchTarget> _allApps = [];
   List<LaunchTarget> _otherApps = [];
-  late final _profile = _readProfile();
+  late final _profileApps = _readProfileApps();
   // Android does not list activities that need an action, so without the profile
-  // a target removed from favorites could not be added again.
-  late final _profileTargets = [
-    for (final target in _profile.favorites)
-      if (target.action != null) target,
-  ];
+  // a target that was removed or replaced could not be chosen again.
+  late final _profileTargets = {
+    for (final target in _profileApps)
+      if (target.action != null) target.id: target,
+  }.values;
   late final _packagesToStopBooxAfter = {
-    for (final target in [..._profile.favorites, ..._profile.actions.values])
+    for (final target in _profileApps)
       if (target.stopBooxAfterReturn) target.packageName,
   };
   final _appIcons = <String, Future<Uint8List?>>{};
@@ -81,11 +81,13 @@ class LauncherController extends ChangeNotifier {
     _notify();
   }
 
-  LauncherSettings _readProfile() {
+  List<LaunchTarget> _readProfileApps() {
     try {
-      return LauncherSettings.decode(initialProfile);
+      final profile = LauncherSettings.decode(initialProfile);
+      // Favorites last, so that the label of the tile wins.
+      return [...profile.actions.values, ...profile.favorites];
     } on FormatException {
-      return LauncherSettings();
+      return const [];
     }
   }
 
@@ -320,9 +322,9 @@ class LauncherController extends ChangeNotifier {
   Future<void> launch(LaunchTarget target) {
     final app = resolve(target) ?? target;
     return platform.launchApp(
-      _packagesToStopBooxAfter.contains(app.packageName)
-          ? app.copyWith(stopBooxAfterReturn: true)
-          : app,
+      app.copyWith(
+        stopBooxAfterReturn: _packagesToStopBooxAfter.contains(app.packageName),
+      ),
     );
   }
 
