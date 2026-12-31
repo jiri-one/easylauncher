@@ -61,15 +61,11 @@ class _LauncherState extends State<Launcher> {
     }
   }
 
-  void _message(String text, {SnackBarAction? action}) {
+  void _message(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(text),
-        action: action,
-        duration: const Duration(seconds: 6),
-      ),
+      SnackBar(content: Text(text), duration: const Duration(seconds: 6)),
       snackBarAnimationStyle: AnimationStyle.noAnimation,
     );
   }
@@ -87,19 +83,6 @@ class _LauncherState extends State<Launcher> {
       if (mounted) _home();
     });
   }
-
-  void _notifications() => _run(() async {
-    if (!await widget.controller.platform.openNotifications() && mounted) {
-      _message(
-        'Pro otevření oznámení povol EasyLauncher ve zpřístupnění.',
-        action: SnackBarAction(
-          label: 'Povolit',
-          onPressed: () =>
-              _run(widget.controller.platform.openAccessibilitySettings),
-        ),
-      );
-    }
-  });
 
   Future<void> _rename(LaunchTarget app) async {
     final text = TextEditingController(text: widget.controller.label(app));
@@ -303,7 +286,8 @@ class _LauncherState extends State<Launcher> {
                       onMenu: _menu,
                       onAction: (action) =>
                           _run(() => controller.perform(action)),
-                      onNotifications: _notifications,
+                      onNotifications: () =>
+                          _run(controller.platform.openNotifications),
                     ),
                     _Screen.apps => AppsScreen(
                       controller: controller,

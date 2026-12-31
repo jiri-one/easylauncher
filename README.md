@@ -33,7 +33,9 @@ settings and choose EasyLauncher in Android.
 - Tap the clock for alarms or the date for the calendar. Swipe left for the
   camera or right for contacts. You can change all four targets in settings.
 - Swipe down on the home screen to open the Android notification shade. If the
-  favorites grid scrolls, start vertical gestures above it.
+  favorites grid scrolls, start vertical gestures above it. On BOOX readers,
+  start swipes away from the side edges. The system uses those for light,
+  volume, and Back.
 
 The default home screen uses black text on white, with two columns of
 text-only tiles. Settings let you use three columns, change tile label size,
@@ -43,11 +45,9 @@ a separate switch for icons on the home screen and in the app list. Home
 tiles show icons beside the label in two columns and above it in three.
 The app list shows them beside the label.
 
-For the notification gesture, enable **EasyLauncher** in Android
-accessibility settings. The service only opens the notification shade and
-cannot read its contents or other windows. The release APK requests no
-internet, camera, contacts, or calendar permissions. The shortcuts open other
-apps through Android.
+The release APK requests no internet, camera, contacts, or calendar
+permissions. The shortcuts open other apps through Android. The notification
+gesture only opens the shade, and EasyLauncher cannot read its contents.
 
 ### Download
 

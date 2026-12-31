@@ -43,9 +43,17 @@ class _HomeScreenState extends State<HomeScreen> {
   double _horizontal = 0;
   double _vertical = 0;
   bool _appsOpened = false;
+  bool _cancelled = false;
 
+  // Flutter ends the drag of a touch that the system took over like any other.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => _cancelled = false,
+    onPointerCancel: (_) => _cancelled = true,
+    child: _gestures(context),
+  );
+
+  Widget _gestures(BuildContext context) {
     final controller = widget.controller;
     final favorites = controller.settings.favorites;
     final showAppIcons = controller.settings.showAppIcons;
@@ -55,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onHorizontalDragStart: (_) => _horizontal = 0,
       onHorizontalDragUpdate: (details) => _horizontal += details.delta.dx,
       onHorizontalDragEnd: (details) {
+        if (_cancelled) return;
         if (_horizontal.abs() < 48 &&
             !(_horizontal.abs() > 20 &&
                 (details.primaryVelocity ?? 0).abs() > 350)) {
@@ -76,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       },
       onVerticalDragEnd: (details) {
-        if (_appsOpened) return;
+        if (_appsOpened || _cancelled) return;
         if (_vertical.abs() < 48 &&
             !(_vertical.abs() > 20 &&
                 (details.primaryVelocity ?? 0).abs() > 350)) {

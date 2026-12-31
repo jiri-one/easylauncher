@@ -24,6 +24,7 @@ void main() {
     bool autoKeyboard = true,
     int extraApps = 0,
     int favoriteCount = 12,
+    LauncherStatus status = const LauncherStatus(),
   }) async {
     tester.view.physicalSize = const Size(824, 1648);
     tester.view.devicePixelRatio = 2.1;
@@ -39,6 +40,7 @@ void main() {
     );
     final calendar = app('Kalendář');
     final platform = FakePlatform()
+      ..status = status
       ..apps = [
         ...favorites,
         calendar,
@@ -660,6 +662,77 @@ void main() {
       app('Kalendář').packageName,
       'notifications',
     ]);
+  });
+
+  testWidgets('slides along the sides of a BOOX leave the launcher alone', (
+    tester,
+  ) async {
+    final (_, platform) = await launch(
+      tester,
+      status: const LauncherStatus(sideSlideWidth: 21),
+    );
+    final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final apps = find.byKey(const ValueKey('app-search'));
+    for (final x in [3.0, 20.0, size.width - 20, size.width - 3]) {
+      for (final dy in [120.0, -120.0]) {
+        await tester.dragFrom(Offset(x, size.height / 2), Offset(0, dy));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(platform.calls, isEmpty);
+    expect(apps, findsNothing);
+
+    await tester.dragFrom(
+      Offset(size.width - 22, size.height / 2),
+      const Offset(0, 120),
+    );
+    await tester.pumpAndSettle();
+    await tester.dragFrom(Offset(20, size.height / 2), const Offset(130, 0));
+    await tester.pumpAndSettle();
+    await tester.tapAt(
+      tester.getRect(favoriteTile(1)).centerLeft + const Offset(1, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(platform.calls, [
+      'notifications',
+      'openContacts',
+      'test.favoritex1',
+    ]);
+  });
+
+  testWidgets('a swipe that the system takes over does nothing', (
+    tester,
+  ) async {
+    final (_, platform) = await launch(tester);
+    final tile = tester.getCenter(favoriteTile(1));
+    for (final offset in const [
+      Offset(0, 130),
+      Offset(130, 0),
+      Offset(-130, 0),
+    ]) {
+      final gesture = await tester.startGesture(tile);
+      await gesture.moveBy(offset / 2);
+      await gesture.moveBy(offset / 2);
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+    }
+    expect(platform.calls, isEmpty);
+    await tester.dragFrom(tile, const Offset(0, 80));
+    await tester.pumpAndSettle();
+    expect(platform.calls, ['notifications']);
+  });
+
+  testWidgets('side edges of other devices take vertical swipes', (
+    tester,
+  ) async {
+    final (_, platform) = await launch(tester);
+    final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+    await tester.dragFrom(Offset(3, size.height / 2), const Offset(0, 120));
+    await tester.pumpAndSettle();
+    expect(platform.calls, ['notifications']);
+    await tester.dragFrom(Offset(3, size.height / 2), const Offset(0, -120));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('app-search')), findsOneWidget);
   });
 
   Future<void> lifecycle(WidgetTester tester, AppLifecycleState state) =>

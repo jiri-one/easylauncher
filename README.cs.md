@@ -36,7 +36,8 @@ vyber EasyLauncher jako výchozí aplikaci plochy.
   doleva otevřeš fotoaparát, doprava kontakty. Všechny čtyři cílové aplikace
   můžeš změnit v nastavení.
 - Přejetím dolů na ploše otevřeš panel oznámení Androidu. Pokud se mřížka
-  oblíbených posouvá, začni svislé gesto nad ní.
+  oblíbených posouvá, začni svislé gesto nad ní. Na čtečkách BOOX nezačínej
+  gesta u bočních okrajů, ty BOOX používá pro světlo, hlasitost a Zpět.
 
 Výchozí plocha má černý text na bílém pozadí a dva sloupce textových dlaždic.
 V nastavení můžeš přepnout na tři sloupce, změnit velikost názvů na dlaždicích
@@ -45,10 +46,9 @@ má černé pozadí a bílý text. Přepínač **Ikony aplikací** zapíná ikon
 ploše a v seznamu nezávisle na zvoleném režimu. Ve dvou sloupcích jsou ikony
 vedle názvu, ve třech nad ním. V seznamu jsou vedle názvu.
 
-Pro gesto oznámení povol službu **EasyLauncher** v nastavení zpřístupnění
-Androidu. Služba pouze otevírá panel oznámení a nemůže číst jeho obsah ani
-obsah jiných oken. Vydané APK nežádá o oprávnění k internetu, fotoaparátu,
-kontaktům ani kalendáři. Zkratky otevírají další aplikace přes Android.
+Vydané APK nežádá o oprávnění k internetu, fotoaparátu, kontaktům ani
+kalendáři. Zkratky otevírají další aplikace přes Android. Gesto oznámení panel
+jen otevře, jeho obsah EasyLauncher číst nemůže.
 
 ### Stažení
 

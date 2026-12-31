@@ -19,6 +19,7 @@ import android.os.Bundle
 import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
+import android.util.DisplayMetrics
 import android.view.View
 import android.view.WindowInsetsController
 import io.flutter.embedding.android.FlutterActivity
@@ -184,11 +185,10 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
                     ),
                 )
                 "loadSettings" -> result.success(settings.getString("settings", null))
-                "openNotifications" -> result.success(NotificationAccessibilityService.openNotifications())
                 "getStatus" -> result.success(
                     mapOf(
                         "isDefaultLauncher" to isDefaultLauncher(),
-                        "isAccessibilityEnabled" to NotificationAccessibilityService.isEnabled(this),
+                        "sideSlideWidth" to sideSlideWidth(),
                         "versionName" to installedVersionName(),
                     ),
                 )
@@ -220,7 +220,7 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
                             Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CONTACTS),
                         )
                         "requestDefaultLauncher" -> requestDefaultLauncher()
-                        "openAccessibilitySettings" -> openIntent(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        "openNotifications" -> openNotifications()
                         "openAppDetails" -> openIntent(
                             Intent(
                                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -388,6 +388,24 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
 
     private fun openIntent(intent: Intent) {
         if (!tryStartActivity(intent)) throw ActivityNotFoundException("Pro tuto akci není dostupná aplikace.")
+    }
+
+    // The public way is an accessibility service, and BOOX keeps taking that permission away.
+    private fun openNotifications() {
+        try {
+            Class.forName("android.app.StatusBarManager").getMethod("expandNotificationsPanel")
+                .invoke(getSystemService("statusbar"))
+        } catch (error: ReflectiveOperationException) {
+            throw IllegalStateException(error)
+        }
+    }
+
+    // BOOX can show an app in a lower density than the one its side slides use.
+    private fun sideSlideWidth(): Float {
+        if (!Build.MANUFACTURER.equals("ONYX", ignoreCase = true)) return 0f
+        val density = resources.displayMetrics.densityDpi
+        // The system watches 20 dp rounded to whole pixels.
+        return 21f * maxOf(density, DisplayMetrics.DENSITY_DEVICE_STABLE) / density
     }
 
     private fun isDefaultLauncher(): Boolean {

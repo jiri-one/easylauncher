@@ -7,11 +7,13 @@ import 'models.dart';
 class LauncherStatus {
   const LauncherStatus({
     this.isDefault = false,
-    this.notificationsEnabled = false,
+    this.sideSlideWidth = 0,
     this.versionName,
   });
   final bool isDefault;
-  final bool notificationsEnabled;
+
+  /// BOOX readers set the light or volume by sliding along this much of both side edges.
+  final double sideSlideWidth;
   final String? versionName;
 }
 
@@ -23,10 +25,9 @@ abstract class LauncherPlatform {
   Future<void> saveSettings(String json);
   Future<void> launchApp(LaunchTarget app);
   Future<void> openAction(LaunchAction action);
-  Future<bool> openNotifications();
+  Future<void> openNotifications();
   Future<LauncherStatus> getStatus();
   Future<void> requestDefaultLauncher();
-  Future<void> openAccessibilitySettings();
   Future<void> openAppDetails(String packageName);
 }
 
@@ -85,15 +86,15 @@ class AndroidLauncherPlatform implements LauncherPlatform {
       _methods.invokeMethod<void>(action.method);
 
   @override
-  Future<bool> openNotifications() async =>
-      await _methods.invokeMethod<bool>('openNotifications') ?? false;
+  Future<void> openNotifications() =>
+      _methods.invokeMethod<void>('openNotifications');
 
   @override
   Future<LauncherStatus> getStatus() async {
     final status = await _methods.invokeMapMethod<String, dynamic>('getStatus');
     return LauncherStatus(
       isDefault: status?['isDefaultLauncher'] == true,
-      notificationsEnabled: status?['isAccessibilityEnabled'] == true,
+      sideSlideWidth: status?['sideSlideWidth'] as double? ?? 0,
       versionName: status?['versionName'] as String?,
     );
   }
@@ -101,10 +102,6 @@ class AndroidLauncherPlatform implements LauncherPlatform {
   @override
   Future<void> requestDefaultLauncher() =>
       _methods.invokeMethod<void>('requestDefaultLauncher');
-
-  @override
-  Future<void> openAccessibilitySettings() =>
-      _methods.invokeMethod<void>('openAccessibilitySettings');
 
   @override
   Future<void> openAppDetails(String packageName) => _methods
@@ -180,16 +177,13 @@ eval "$1" </dev/null >/dev/null 2>&1 &
   Future<void> openAction(LaunchAction action) async {}
 
   @override
-  Future<bool> openNotifications() async => false;
+  Future<void> openNotifications() async {}
 
   @override
   Future<LauncherStatus> getStatus() async => const LauncherStatus();
 
   @override
   Future<void> requestDefaultLauncher() async {}
-
-  @override
-  Future<void> openAccessibilitySettings() async {}
 
   @override
   Future<void> openAppDetails(String packageName) async {}

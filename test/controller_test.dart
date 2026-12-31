@@ -163,10 +163,7 @@ void main() {
   test(
     'refresh publishes apps and retains status if reading status fails',
     () async {
-      const status = LauncherStatus(
-        isDefault: true,
-        notificationsEnabled: true,
-      );
+      const status = LauncherStatus(isDefault: true, sideSlideWidth: 21);
       platform.status = status;
       await controller.initialize();
       final snapshots = <List<LaunchTarget>>[];

@@ -55,16 +55,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () =>
                     widget.run(controller.platform.requestDefaultLauncher),
               ),
-              ListTile(
-                title: const Text('Oznámení tahem dolů'),
-                subtitle: Text(
-                  controller.status.notificationsEnabled
-                      ? 'Povoleno'
-                      : 'Povolit EasyLauncher ve zpřístupnění',
-                ),
-                onTap: () =>
-                    widget.run(controller.platform.openAccessibilitySettings),
-              ),
               const Divider(),
               ListTile(
                 title: const Text('Oblíbené aplikace'),

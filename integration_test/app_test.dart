@@ -66,7 +66,7 @@ void main() {
     );
     final status = await platform.getStatus();
     debugPrint(
-      'Native apps: ${installed.length}; default: ${status.isDefault}; notifications: ${status.notificationsEnabled}',
+      'Native apps: ${installed.length}; default: ${status.isDefault}; side slides: ${status.sideSlideWidth}',
     );
 
     await tester.tap(find.byKey(const ValueKey('open-apps')));

@@ -72,7 +72,17 @@ class _EasyLauncherAppState extends State<EasyLauncherApp> {
           ),
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: theme.appBarTheme.systemOverlayStyle!,
-            child: child!,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                child!,
+                if (widget.controller.status.sideSlideWidth case final width
+                    when width > 0) ...[
+                  _SideSlide(Alignment.centerLeft, width),
+                  _SideSlide(Alignment.centerRight, width),
+                ],
+              ],
+            ),
           ),
           home: home,
         );
@@ -175,6 +185,24 @@ class _EasyLauncherAppState extends State<EasyLauncherApp> {
       ),
     );
   }
+}
+
+/// Takes the slides that set the light or volume of a BOOX, because the system passes them to the app too.
+class _SideSlide extends StatelessWidget {
+  const _SideSlide(this.side, this.width);
+  final Alignment side;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: side,
+    child: GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
+      onVerticalDragStart: (_) {},
+      child: SizedBox(width: width, height: double.infinity),
+    ),
+  );
 }
 
 class _StillPageTransition extends PageTransitionsBuilder {

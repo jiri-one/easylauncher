@@ -21,7 +21,6 @@ class FakePlatform implements LauncherPlatform {
   bool failLoad = false;
   bool failStatus = false;
   LauncherStatus status = const LauncherStatus();
-  bool notifications = true;
   Uint8List? icon;
   final calls = <String>[];
   final launched = <LaunchTarget>[];
@@ -68,10 +67,7 @@ class FakePlatform implements LauncherPlatform {
       calls.add(action.method);
 
   @override
-  Future<bool> openNotifications() async {
-    calls.add('notifications');
-    return notifications;
-  }
+  Future<void> openNotifications() async => calls.add('notifications');
 
   @override
   Future<LauncherStatus> getStatus() async {
@@ -81,9 +77,6 @@ class FakePlatform implements LauncherPlatform {
 
   @override
   Future<void> requestDefaultLauncher() async => calls.add('default');
-
-  @override
-  Future<void> openAccessibilitySettings() async => calls.add('accessibility');
 
   @override
   Future<void> openAppDetails(String packageName) async => calls.add('details');
