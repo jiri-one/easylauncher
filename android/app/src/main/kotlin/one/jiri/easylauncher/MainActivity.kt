@@ -48,6 +48,10 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
         }
     }
 
+    private val timeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = emit("timeChanged")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configureSystemBars()
@@ -98,6 +102,18 @@ class MainActivity : FlutterActivity(), EventChannel.StreamHandler {
         super.onStart()
         // Flutter waits for onResume, so home shown again under a popup would otherwise stay paused.
         flutterEngine?.lifecycleChannel?.appIsInactive()
+        registerReceiver(
+            timeReceiver,
+            IntentFilter(Intent.ACTION_TIME_TICK).apply {
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            },
+        )
+    }
+
+    override fun onStop() {
+        unregisterReceiver(timeReceiver)
+        super.onStop()
     }
 
     override fun onResume() {

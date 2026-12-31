@@ -93,6 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           children: [
             ClockHeader(
+              events: controller.platform.events,
               onClock: () => widget.onAction(LaunchAction.clock),
               onDate: () => widget.onAction(LaunchAction.date),
             ),
@@ -566,7 +567,8 @@ class _FitBuilder extends LayoutBuilder {
 }
 
 class ClockHeader extends StatefulWidget {
-  const ClockHeader({super.key, this.onClock, this.onDate});
+  const ClockHeader({super.key, this.events, this.onClock, this.onDate});
+  final Stream<String>? events;
   final VoidCallback? onClock;
   final VoidCallback? onDate;
 
@@ -578,11 +580,16 @@ class _ClockHeaderState extends State<ClockHeader> with WidgetsBindingObserver {
   String _time = '';
   String _date = '';
   Timer? _timer;
+  StreamSubscription<String>? _events;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // BOOX readers sleep with the screen on, and the timer stands still meanwhile.
+    _events = widget.events?.listen((event) {
+      if (event == 'timeChanged') _update();
+    }, onError: (_) {});
     _update();
   }
 
@@ -621,6 +628,7 @@ class _ClockHeaderState extends State<ClockHeader> with WidgetsBindingObserver {
   @override
   void dispose() {
     _timer?.cancel();
+    _events?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

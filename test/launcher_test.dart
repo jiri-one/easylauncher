@@ -709,6 +709,22 @@ void main() {
     expect(shown(tester, 'clock'), current());
   });
 
+  testWidgets('a system time event moves the clock when sleep held its timer', (
+    tester,
+  ) async {
+    var now = DateTime(2026, 12, 31, 23, 52);
+    await withClock(Clock(() => now), () async {
+      final (_, platform) = await launch(tester);
+      expect(shown(tester, 'clock'), '23:52');
+      // Only the wall clock moves during sleep, so no fake time elapses here.
+      now = now.add(const Duration(minutes: 11));
+      platform.eventController.add('timeChanged');
+      await tester.pump();
+      expect(shown(tester, 'clock'), '00:03');
+      expect(shown(tester, 'date'), 'pátek 1. ledna');
+    });
+  });
+
   final instant = DateTime.utc(2026, 11, 11, 23, 15, 10);
   testWidgets(
     'returning home shows a time zone change within the same minute',
