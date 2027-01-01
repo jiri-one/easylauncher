@@ -138,6 +138,24 @@ void main() {
     expect(await size(100), 20);
   });
 
+  testWidgets('the start follows the system until the settings load', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final platform = FakePlatform();
+    await tester.pumpWidget(
+      EasyLauncherApp(controller: LauncherController(platform: platform)),
+    );
+    Color background() =>
+        Theme.of(tester.element(find.byType(Scaffold))).canvasColor;
+    expect(background(), Colors.black);
+    await tester.pumpAndSettle();
+    expect(background(), Colors.white);
+    await tester.pumpWidget(const SizedBox());
+    await platform.eventController.close();
+  });
+
   testWidgets('dark mode turns the screens and the system bars black', (
     tester,
   ) async {

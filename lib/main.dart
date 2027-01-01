@@ -56,9 +56,11 @@ class _EasyLauncherAppState extends State<EasyLauncherApp> {
           ? TvHomeScreen(controller: widget.controller)
           : Launcher(controller: widget.controller),
       builder: (context, home) {
-        final theme = widget.controller.settings.darkMode
-            ? _darkTheme
-            : _lightTheme;
+        // The first frames come before the settings.
+        final dark = widget.controller.settingsAvailable
+            ? widget.controller.settings.darkMode
+            : MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+        final theme = dark ? _darkTheme : _lightTheme;
         return MaterialApp(
           title: 'EasyLauncher',
           debugShowCheckedModeBanner: false,
